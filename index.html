@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudBachao — Stop renting your stack. Own it.</title>
+<meta name="description" content="CloudBachao sets up and looks after self-hosted open-source infrastructure on your own server — Coolify deploys, uptime monitoring, migrations and restore-tested backups. Fixed packages, fixed prices, no lock-in.">
+<meta name="theme-color" content="#faf8f4">
+<meta property="og:title" content="CloudBachao — Stop renting your stack. Own it.">
+<meta property="og:description" content="Self-hosted setup and managed care on infrastructure you own. PaaS setup $149, launch bundle $229, care $29/month.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b6b4f'/%3E%3Cpath d='M9 19.5a4.5 4.5 0 0 1 .6-8.96A6 6 0 0 1 21.4 12a4 4 0 0 1 .6 7.5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M16 16.5v7m0 0-2.6-2.6M16 23.5l2.6-2.6' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --paper:#faf8f4;
+    --surface:#fffdf9;
+    --surface-2:#f4f1ea;
+    --surface-3:#efebe1;
+    --ink:#15191b;
+    --ink-2:#39413f;
+    --muted:#6b7470;
+    --line:#e3ded3;
+    --line-strong:#cec7b8;
+    --accent:#0b6b4f;
+    --accent-ink:#084f3b;
+    --accent-tint:#e9f3ef;
+    --accent-line:#bcd8cc;
+    --danger:#8c3b2b;
+
+    --r1:4px; --r2:8px; --r3:12px; --r4:16px;
+    --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:64px; --s9:96px;
+
+    --display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:1rem;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  h1,h2,h3,h4{font-family:var(--display);font-weight:600;letter-spacing:-0.015em;margin:0;line-height:1.12}
+  p{margin:0}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline;text-underline-offset:3px}
+  ul{margin:0;padding:0;list-style:none}
+  img,svg{display:block;max-width:100%}
+
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--r1)}
+
+  .wrap{max-width:1120px;margin-inline:auto;padding-inline:var(--s5)}
+  .skip{
+    position:absolute;left:-9999px;top:0;background:var(--accent);color:#fff;
+    padding:var(--s3) var(--s4);border-radius:0 0 var(--r2) 0;z-index:100;font-weight:600;
+  }
+  .skip:focus{left:0}
+
+  .eyebrow{
+    font-family:var(--mono);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;display:flex;align-items:center;gap:var(--s2);
+  }
+  .eyebrow::before{content:"";width:24px;height:1px;background:var(--accent);opacity:.6}
+
+  /* ---------- header ---------- */
+  .site-head{
+    position:sticky;top:0;z-index:50;
+    background:rgba(250,248,244,.88);
+    -webkit-backdrop-filter:saturate(140%) blur(10px);
+    backdrop-filter:saturate(140%) blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .head-inner{display:flex;align-items:center;gap:var(--s5);min-height:64px}
+  .brand{display:flex;align-items:center;gap:var(--s3);font-family:var(--display);font-size:1.18rem;font-weight:600;color:var(--ink);letter-spacing:-0.01em}
+  .brand:hover{text-decoration:none}
+  .brand .mark{width:28px;height:28px;border-radius:var(--r2);background:var(--accent);display:grid;place-items:center;flex:none}
+  .brand .mark svg{width:16px;height:16px}
+  .nav{display:flex;gap:var(--s5);margin-left:auto;align-items:center}
+  .nav a{color:var(--ink-2);font-size:.9rem;font-weight:500;padding:var(--s1) 0;border-bottom:1px solid transparent}
+  .nav a:hover{color:var(--ink);text-decoration:none;border-bottom-color:var(--accent-line)}
+  .nav .btn{margin-left:var(--s2)}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);
+    font-family:var(--sans);font-size:.94rem;font-weight:600;line-height:1;
+    padding:14px var(--s5);border-radius:var(--r2);border:1px solid transparent;
+    cursor:pointer;transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .16s ease;
+    text-decoration:none;white-space:nowrap;
+  }
+  .btn:hover{text-decoration:none}
+  .btn--primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn--primary:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
+  .btn--ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+  .btn--ghost:hover{background:var(--surface-2);border-color:var(--line-strong)}
+  .btn--sm{padding:10px var(--s4);font-size:.86rem}
+  .btn:active{transform:translateY(1px)}
+
+  /* ---------- hero ---------- */
+  .hero{padding-block:var(--s9) var(--s8);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+  .hero::after{
+    content:"";position:absolute;inset:auto -10% -60% 55%;height:520px;
+    background:radial-gradient(circle at center,rgba(11,107,79,.10),transparent 62%);
+    pointer-events:none;
+  }
+  .hero .wrap{position:relative;z-index:1}
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--s8);align-items:end}
+  .hero h1{font-size:clamp(2.5rem,5.4vw,4.1rem);line-height:1.02;margin-top:var(--s5);max-width:15ch}
+  .hero h1 em{font-style:italic;color:var(--accent)}
+  .hero .lede{margin-top:var(--s5);font-size:1.1rem;line-height:1.7;color:var(--ink-2);max-width:52ch}
+  .hero .actions{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s6)}
+  .hero .actions-note{margin-top:var(--s4);font-size:.85rem;color:var(--muted)}
+
+  .factcard{
+    border:1px solid var(--line);border-radius:var(--r3);background:var(--surface);
+    padding:var(--s5);display:grid;gap:var(--s4);
+  }
+  .factcard .fc-head{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .fact{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s4);padding-block:var(--s3);border-top:1px solid var(--line)}
+  .fact:first-of-type{border-top:0;padding-top:0}
+  .fact dt{color:var(--ink-2);font-size:.9rem}
+  .fact dd{margin:0;font-family:var(--display);font-size:1.35rem;font-weight:600;color:var(--ink);letter-spacing:-0.01em}
+  .fact dd small{font-family:var(--sans);font-size:.72rem;font-weight:500;color:var(--muted);letter-spacing:0}
+
+  .factcard dl{margin:0}
+  .factcard .fc-note{font-size:.8rem;color:var(--muted);line-height:1.55}
+
+  /* ---------- sections ---------- */
+  section{padding-block:var(--s9)}
+  section.tight{padding-block:var(--s8)}
+  .sec-head{max-width:64ch;margin-bottom:var(--s7)}
+  .sec-head h2{font-size:clamp(1.7rem,3.2vw,2.4rem);margin-top:var(--s3)}
+  .sec-head p{margin-top:var(--s4);color:var(--ink-2);font-size:1.02rem}
+
+  /* problem cards */
+  .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4)}
+  .card{
+    border:1px solid var(--line);border-radius:var(--r3);background:var(--surface);
+    padding:var(--s5);transition:border-color .18s ease,background-color .18s ease,transform .18s ease;
+  }
+  .card:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+  .card .num{font-family:var(--mono);font-size:.72rem;color:var(--accent);letter-spacing:.1em}
+  .card h3{font-size:1.12rem;margin-top:var(--s3);font-family:var(--sans);font-weight:650;letter-spacing:-0.005em}
+  .card p{margin-top:var(--s3);color:var(--ink-2);font-size:.94rem;line-height:1.65}
+
+  /* tool strip */
+  .tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4)}
+  .tool{border-top:2px solid var(--accent);padding-top:var(--s4)}
+  .tool h3{font-family:var(--sans);font-size:.98rem;font-weight:650}
+  .tool .role{font-size:.86rem;color:var(--ink-2);margin-top:var(--s2);min-height:2.6em}
+  .tool .lic{font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;color:var(--muted);margin-top:var(--s3);text-transform:uppercase}
+
+  /* packages */
+  .pkg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4)}
+  .pkg{
+    border:1px solid var(--line);border-radius:var(--r3);background:var(--surface);
+    padding:var(--s5);display:flex;flex-direction:column;gap:var(--s4);
+    transition:border-color .18s ease,transform .18s ease;
+  }
+  .pkg:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+  .pkg .tag{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .pkg h3{font-family:var(--sans);font-size:1.08rem;font-weight:650}
+  .pkg .price{font-family:var(--display);font-size:2.1rem;font-weight:600;letter-spacing:-0.02em;line-height:1;color:var(--ink)}
+  .pkg .price span{font-family:var(--sans);font-size:.8rem;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:var(--s2)}
+  .pkg .sub{font-size:.85rem;color:var(--muted);margin-top:calc(-1 * var(--s2))}
+  .pkg ul{display:grid;gap:var(--s2);margin-top:var(--s1)}
+  .pkg li{position:relative;padding-left:var(--s5);font-size:.9rem;color:var(--ink-2);line-height:1.55}
+  .pkg li::before{
+    content:"";position:absolute;left:2px;top:.52em;width:7px;height:7px;
+    border-radius:2px;background:var(--accent);opacity:.55;
+  }
+  .pkg .foot{margin-top:auto;padding-top:var(--s4);border-top:1px solid var(--line);font-size:.84rem;color:var(--muted)}
+
+  .pkg--feature{
+    background:linear-gradient(180deg,var(--accent-tint),var(--surface) 55%);
+    border-color:var(--accent-line);
+  }
+  .pkg--feature:hover{border-color:var(--accent)}
+  .pkg--feature .tag{color:var(--accent);font-weight:600}
+  .pkg--feature .price{color:var(--accent-ink)}
+  .pkg--feature li::before{opacity:1}
+
+  .pkg-note{
+    margin-top:var(--s5);display:flex;gap:var(--s4);align-items:flex-start;
+    border:1px dashed var(--line-strong);border-radius:var(--r2);padding:var(--s4) var(--s5);
+    background:var(--surface-2);font-size:.88rem;color:var(--ink-2);
+  }
+  .pkg-note strong{color:var(--ink)}
+  .pkg-note .note-label{color:var(--accent);font-weight:700}
+  .rows--flush{margin:0}
+  .scope-title{font-size:clamp(1.5rem,2.6vw,2rem);margin-top:var(--s3)}
+  .scope-lede{margin-top:var(--s4);color:var(--ink-2);font-size:.96rem}
+
+  /* delivery steps */
+  .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4);counter-reset:step}
+  .step{border-left:1px solid var(--line);padding-left:var(--s5)}
+  .step .n{font-family:var(--mono);font-size:.72rem;color:var(--accent);letter-spacing:.1em}
+  .step h3{font-family:var(--sans);font-size:.98rem;font-weight:650;margin-top:var(--s2)}
+  .step p{font-size:.88rem;color:var(--ink-2);margin-top:var(--s2);line-height:1.6}
+
+  /* honest band */
+  .band{border-block:1px solid var(--line);background:var(--surface-2)}
+  .band .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:var(--s7);align-items:center;padding-block:var(--s7)}
+  .band h2{font-size:clamp(1.4rem,2.4vw,1.9rem)}
+  .band p{color:var(--ink-2);font-size:.98rem}
+  .band p + p{margin-top:var(--s3)}
+  .band .kicker{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:var(--s3)}
+
+  /* bill check */
+  .checker{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s6);align-items:start}
+  .panel{border:1px solid var(--line);border-radius:var(--r3);background:var(--surface);padding:var(--s6)}
+  .field + .field{margin-top:var(--s5)}
+  .field label{display:block;font-size:.85rem;font-weight:600;color:var(--ink);margin-bottom:var(--s2)}
+  .field .hint{font-size:.78rem;color:var(--muted);margin-top:var(--s2)}
+  .input-wrap{position:relative}
+  .input-wrap .cur{
+    position:absolute;left:14px;top:50%;transform:translateY(-50%);
+    font-family:var(--mono);font-size:.9rem;color:var(--muted);pointer-events:none;
+  }
+  input[type="number"]{
+    width:100%;font-family:var(--sans);font-size:1rem;color:var(--ink);
+    background:var(--paper);border:1px solid var(--line-strong);border-radius:var(--r2);
+    padding:12px 14px 12px 30px;transition:border-color .16s ease,background-color .16s ease;
+    -moz-appearance:textfield;appearance:textfield;
+  }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input[type="number"]:hover{border-color:var(--muted)}
+  input[type="number"]:focus{outline:none;border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px var(--accent-tint)}
+  .switch{display:flex;align-items:flex-start;gap:var(--s3);margin-top:var(--s5);cursor:pointer;font-size:.88rem;color:var(--ink-2)}
+  .switch input{
+    -webkit-appearance:none;appearance:none;flex:none;width:36px;height:20px;border-radius:999px;
+    background:var(--line-strong);position:relative;cursor:pointer;margin:2px 0 0;transition:background-color .18s ease;
+  }
+  .switch input::after{
+    content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;
+    background:#fff;transition:transform .18s ease;
+  }
+  .switch input:checked{background:var(--accent)}
+  .switch input:checked::after{transform:translateX(16px)}
+
+  .result{border:1px solid var(--line);border-radius:var(--r3);background:var(--surface);padding:var(--s6);min-height:100%}
+  .result .rhead{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);padding-bottom:var(--s4);border-bottom:1px solid var(--line)}
+  .result .rhead h3{font-family:var(--sans);font-size:.8rem;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .result .rhead .dot{width:8px;height:8px;border-radius:50%;background:var(--line-strong);transition:background-color .2s ease}
+  .result.is-live .rhead .dot{background:var(--accent)}
+
+  .empty{
+    display:grid;place-items:center;text-align:center;padding:var(--s7) var(--s4);gap:var(--s3);
+    border:1px dashed var(--line-strong);border-radius:var(--r2);background:var(--surface-2);margin-top:var(--s5);
+  }
+  .empty .glyph{width:40px;height:40px;border-radius:var(--r2);border:1px solid var(--line-strong);display:grid;place-items:center;color:var(--muted)}
+  .empty p{font-size:.9rem;color:var(--muted);max-width:34ch}
+
+  .rows{margin-top:var(--s5);display:grid;gap:0}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s4);padding-block:var(--s3);border-bottom:1px solid var(--line);font-size:.92rem}
+  .row:last-of-type{border-bottom:0}
+  .row dt{color:var(--ink-2)}
+  .row dd{margin:0;font-family:var(--mono);font-size:.95rem;font-weight:600;color:var(--ink)}
+  .row--total dt{font-weight:650;color:var(--ink)}
+  .row--total dd{color:var(--accent-ink);font-size:1.05rem}
+  .verdict{
+    margin-top:var(--s5);padding:var(--s4);border-radius:var(--r2);
+    background:var(--accent-tint);border:1px solid var(--accent-line);
+    font-size:.9rem;color:var(--accent-ink);line-height:1.55;
+  }
+  .verdict--warn{background:#fbf1ee;border-color:#e8cec7;color:var(--danger)}
+  .verdict strong{display:block;font-family:var(--sans);font-size:.95rem;margin-bottom:var(--s1)}
+  .result .fine{margin-top:var(--s4);font-size:.76rem;color:var(--muted);line-height:1.5}
+  .result .cta{margin-top:var(--s5)}
+
+  /* out of scope */
+  .scope-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s7)}
+  .scope-list{display:grid;gap:var(--s3)}
+  .scope-list li{position:relative;padding-left:var(--s5);font-size:.92rem;color:var(--ink-2);line-height:1.6}
+  .scope-list li::before{
+    content:"";position:absolute;left:0;top:.62em;width:10px;height:1px;background:var(--danger);opacity:.7;
+  }
+
+  /* faq */
+  .faq{border-top:1px solid var(--line)}
+  details{border-bottom:1px solid var(--line)}
+  summary{
+    list-style:none;cursor:pointer;padding:var(--s5) 0;display:flex;gap:var(--s4);
+    align-items:baseline;justify-content:space-between;font-weight:600;font-size:1rem;color:var(--ink);
+  }
+  summary::-webkit-details-marker{display:none}
+  summary:hover{color:var(--accent-ink)}
+  summary .plus{
+    flex:none;width:20px;height:20px;border:1px solid var(--line-strong);border-radius:var(--r1);
+    display:grid;place-items:center;position:relative;transition:border-color .18s ease,background-color .18s ease;
+  }
+  summary .plus::before,summary .plus::after{
+    content:"";position:absolute;background:var(--ink-2);transition:transform .2s ease,background-color .18s ease;
+  }
+  summary .plus::before{width:9px;height:1.5px}
+  summary .plus::after{width:1.5px;height:9px}
+  details[open] summary .plus{border-color:var(--accent);background:var(--accent-tint)}
+  details[open] summary .plus::before,details[open] summary .plus::after{background:var(--accent-ink)}
+  details[open] summary .plus::after{transform:rotate(90deg)}
+  details .answer{padding-bottom:var(--s5);max-width:70ch;color:var(--ink-2);font-size:.94rem;line-height:1.7}
+
+  /* final cta */
+  .final{border-top:1px solid var(--line);background:var(--surface)}
+  .final .wrap{padding-block:var(--s8);display:flex;flex-wrap:wrap;gap:var(--s6);align-items:center;justify-content:space-between}
+  .final h2{font-size:clamp(1.5rem,2.8vw,2.1rem);max-width:22ch}
+  .final p{color:var(--ink-2);margin-top:var(--s3);max-width:44ch;font-size:.96rem}
+  .final .actions{display:flex;gap:var(--s3);flex-wrap:wrap}
+
+  /* footer */
+  footer{border-top:1px solid var(--line);background:var(--paper);padding-block:var(--s7)}
+  .foot-grid{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:var(--s6)}
+  .foot-brand .brand{font-size:1.05rem}
+  .foot-brand p{margin-top:var(--s3);font-size:.84rem;color:var(--muted);max-width:40ch;line-height:1.6}
+  .foot-col h4{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .foot-col ul{margin-top:var(--s3);display:grid;gap:var(--s2)}
+  .foot-col a,.foot-col span{font-size:.86rem;color:var(--ink-2)}
+  .foot-bottom{
+    margin-top:var(--s7);padding-top:var(--s5);border-top:1px solid var(--line);
+    display:flex;flex-wrap:wrap;gap:var(--s4);justify-content:space-between;
+    font-size:.78rem;color:var(--muted);
+  }
+  .foot-bottom p{max-width:70ch}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:960px){
+    .hero-grid{grid-template-columns:1fr;gap:var(--s6)}
+    .hero{padding-block:var(--s8) var(--s7)}
+    .grid-3,.pkg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .tools,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .checker{grid-template-columns:1fr}
+    .band .wrap{grid-template-columns:1fr;gap:var(--s5)}
+    .scope-grid{grid-template-columns:1fr;gap:var(--s5)}
+    .foot-grid{grid-template-columns:1fr 1fr}
+    .foot-brand{grid-column:1/-1}
+  }
+  @media (max-width:720px){
+    .nav a:not(.btn){display:none}
+    .hero h1{max-width:none}
+    .grid-3,.pkg-grid,.tools,.steps{grid-template-columns:1fr}
+    section{padding-block:var(--s7)}
+    .panel,.result{padding:var(--s5)}
+    .final .wrap{flex-direction:column;align-items:flex-start}
+    .step{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:var(--s4)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+    .card:hover,.pkg:hover{transform:none}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="#top" aria-label="CloudBachao home">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6.5 16.5a3.5 3.5 0 0 1 .5-6.97A4.7 4.7 0 0 1 16.4 10a3.2 3.2 0 0 1 .6 6.4"/>
+          <path d="M12 13.6v5.2m0 0-2-2m2 2 2-2"/>
+        </svg>
+      </span>
+      CloudBachao
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#packages">Packages</a>
+      <a href="#delivery">Delivery</a>
+      <a href="#billcheck">Free bill check</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn btn--primary btn--sm" href="#billcheck">Check my bill</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Self-hosted setup &amp; managed care</p>
+        <h1>Stop renting your stack. <em>Own it.</em></h1>
+        <p class="lede">
+          Your bill grows every month because you are renting a platform. The
+          software that replaces it is free and mature — what is missing is
+          someone who sets it up properly, hardens it, and stays accountable
+          for the boring parts. That is the entire service.
+        </p>
+        <div class="actions">
+          <a class="btn btn--primary" href="#billcheck">Run the free bill check</a>
+          <a class="btn btn--ghost" href="#packages">See fixed packages</a>
+        </div>
+        <p class="actions-note">Fixed scope, fixed price. No hourly billing, no retainer you cannot leave.</p>
+      </div>
+
+      <aside class="factcard" aria-label="Offer at a glance">
+        <p class="fc-head">At a glance</p>
+        <dl>
+          <div class="fact">
+            <dt>PaaS setup</dt>
+            <dd>$149 <small>one-time</small></dd>
+          </div>
+          <div class="fact">
+            <dt>Launch bundle</dt>
+            <dd>$229 <small>vs $277 apart</small></dd>
+          </div>
+          <div class="fact">
+            <dt>Managed care</dt>
+            <dd>$29 <small>/month</small></dd>
+          </div>
+        </dl>
+        <p class="fc-note">
+          Your server, your domain, your storage — always in your own account.
+          We never hold your infrastructure and never bill you for software.
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="problem">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">The bill problem</p>
+        <h2>The platform is easy. The bill is the product.</h2>
+        <p>
+          Managed PaaS is genuinely good — until usage, seats, bandwidth and
+          add-ons compound, and leaving feels risky because nobody on the team
+          runs a server. Three things are usually true at that point.
+        </p>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <p class="num">01</p>
+          <h3>The bill only moves one way</h3>
+          <p>Usage pricing is designed to grow with you. A quiet quarter still costs more than the last one, and the line items are not yours to control.</p>
+        </article>
+        <article class="card">
+          <p class="num">02</p>
+          <h3>Leaving feels like a project</h3>
+          <p>Migrations, DNS, secrets, databases, background jobs. It is not one decision — it is a week of work nobody has time to own, so it never starts.</p>
+        </article>
+        <article class="card">
+          <p class="num">03</p>
+          <h3>Nobody is accountable for ops</h3>
+          <p>Free alternatives exist, but "install it yourself" means updates, backups, monitoring and restore drills land on a developer who is already busy shipping.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight" id="stack">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">What we run, watch, move and protect</p>
+        <h2>Four proven open-source tools. Installed as they ship.</h2>
+        <p>
+          We do not fork them, rebrand them or resell them. You get upstream
+          releases under their own licences, configured for your app and
+          documented so anyone can take over from us.
+        </p>
+      </div>
+      <div class="tools">
+        <article class="tool">
+          <h3>Coolify</h3>
+          <p class="role">Self-hosted PaaS on your server: git-push deploys, databases, automatic HTTPS.</p>
+          <p class="lic">Apache-2.0</p>
+        </article>
+        <article class="tool">
+          <h3>Uptime Kuma</h3>
+          <p class="role">Uptime checks with alerts to your email, Telegram, Slack or Discord, plus a public status page.</p>
+          <p class="lic">MIT</p>
+        </article>
+        <article class="tool">
+          <h3>Rclone</h3>
+          <p class="role">Migrations between servers and 70+ storage providers, with hash verification.</p>
+          <p class="lic">MIT</p>
+        </article>
+        <article class="tool">
+          <h3>Restic</h3>
+          <p class="role">Encrypted, deduplicated backups to storage you own — restore-tested, not assumed.</p>
+          <p class="lic">BSD-2-Clause</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="packages">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Packages &amp; prices</p>
+        <h2>Pick a package. The price does not move.</h2>
+        <p>
+          Everything below is a one-time fee unless marked monthly. Scope is
+          confirmed in writing before work starts, and the out-of-scope list is
+          attached to that same document — so "can you also…" is a quote, not a
+          surprise.
+        </p>
+      </div>
+
+      <div class="pkg-grid">
+        <article class="pkg pkg--feature">
+          <p class="tag">Main first-sale offer</p>
+          <h3>Launch bundle — A + B + D</h3>
+          <p class="price">$229 <span>one-time</span></p>
+          <p class="sub">vs $277 bought separately</p>
+          <ul>
+            <li>Coolify PaaS setup, first app deployed end-to-end</li>
+            <li>One database if your app needs it</li>
+            <li>Hardening pass: SSH keys only, firewall on, auto security updates</li>
+            <li>Uptime Kuma with up to 15 monitors and a live alert test</li>
+            <li>Restic backups on your storage, with a real restore drill</li>
+            <li>Handover runbook + walkthrough</li>
+          </ul>
+          <p class="foot">The "leave your PaaS properly" package.</p>
+        </article>
+
+        <article class="pkg">
+          <p class="tag">Package A</p>
+          <h3>PaaS setup (Coolify)</h3>
+          <p class="price">$149 <span>one-time</span></p>
+          <p class="sub">Anchor package</p>
+          <ul>
+            <li>Server readiness check on your own server</li>
+            <li>Coolify installed, admin account created for you</li>
+            <li>First app deployed: repo → build → domain → HTTPS → auto-deploy on push</li>
+            <li>One database if needed</li>
+            <li>Hardening pass</li>
+            <li>Handover pack + recorded or live walkthrough</li>
+          </ul>
+          <p class="foot">Extra apps migrated: +$25 per app.</p>
+        </article>
+
+        <article class="pkg">
+          <p class="tag">Package B</p>
+          <h3>Monitoring &amp; status page</h3>
+          <p class="price">$49 <span>add-on</span></p>
+          <p class="sub">$79 standalone</p>
+          <ul>
+            <li>Uptime Kuma installed on your server or a small one you own</li>
+            <li>Up to 15 monitors on your key URLs, APIs and ports</li>
+            <li>Alerts routed to your email, Telegram, Discord or Slack</li>
+            <li>One public status page on your domain, branded with your name</li>
+            <li>Alert test performed live while you watch</li>
+          </ul>
+          <p class="foot">You receive a real down-alert and a real recovery alert.</p>
+        </article>
+
+        <article class="pkg">
+          <p class="tag">Package C</p>
+          <h3>Migration pack (Rclone)</h3>
+          <p class="price">$79 <span>one-time</span></p>
+          <p class="sub">per source → destination pair</p>
+          <ul>
+            <li>Inventory and a written transfer plan agreed before anything moves</li>
+            <li>Dry-run first, then the real transfer</li>
+            <li>Verification report: file counts and hash check results</li>
+            <li>Your source data is never deleted by us</li>
+          </ul>
+          <p class="foot">Very large or multi-pair moves are quoted per pair.</p>
+        </article>
+
+        <article class="pkg">
+          <p class="tag">Package D</p>
+          <h3>Backup pack (Restic)</h3>
+          <p class="price">$79 <span>one-time</span></p>
+          <p class="sub">restore drill included</p>
+          <ul>
+            <li>Encrypted repository on storage you own</li>
+            <li>Backup schedule and retention policy set</li>
+            <li>Failure alerts wired to your monitoring</li>
+            <li>One real file or database restored in front of you</li>
+            <li>Runbook entry for a full server loss</li>
+          </ul>
+          <p class="foot">A backup that has never been restored is not delivered.</p>
+        </article>
+
+        <article class="pkg">
+          <p class="tag">Package E</p>
+          <h3>Managed care</h3>
+          <p class="price">$29 <span>/month</span></p>
+          <p class="sub">per server setup · cancel anytime</p>
+          <ul>
+            <li>Coolify, Kuma and Restic kept updated on a schedule</li>
+            <li>Monthly backup health check, quarterly restore spot-check</li>
+            <li>Monitoring of the monitoring — if Kuma goes quiet, we notice</li>
+            <li>2 hours/month of small fixes and config tweaks</li>
+            <li>Monthly one-screen report: uptime, backups, updates applied</li>
+          </ul>
+          <p class="foot">Annual prepay: 10 months for 12. Over-cap work is quoted first.</p>
+        </article>
+      </div>
+
+      <div class="pkg-note">
+        <span aria-hidden="true" class="note-label">Note</span>
+        <p>
+          <strong>Your infrastructure stays yours.</strong> We never buy, hold or
+          resell your server, domain or storage. If you stop working with us,
+          you keep everything — that is a selling point, not a risk. Extra work
+          outside a package is quoted in writing before it is done, never added
+          quietly to an invoice.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="delivery">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">How delivery works</p>
+        <h2>"Installed" is not "delivered".</h2>
+        <p>
+          Every package ends with an acceptance test you watch happen. If the
+          test does not pass, the package is not finished — no exceptions, and
+          no invoice for a half-finished setup.
+        </p>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <p class="n">Step 01</p>
+          <h3>Written scope</h3>
+          <p>Package, price and out-of-scope list confirmed before any access is requested.</p>
+        </article>
+        <article class="step">
+          <p class="n">Step 02</p>
+          <h3>Secure access</h3>
+          <p>SSH key or a named account you can revoke — never a password in a chat or a file.</p>
+        </article>
+        <article class="step">
+          <p class="n">Step 03</p>
+          <h3>Build &amp; prove</h3>
+          <p>You push a commit and watch it deploy; you see a forced alert fire; you see a real restore.</p>
+        </article>
+        <article class="step">
+          <p class="n">Step 04</p>
+          <h3>Handover</h3>
+          <p>Runbook delivered, our access reduced or revoked, and you confirm you hold every password.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="band">
+    <div class="wrap">
+      <div>
+        <p class="kicker">Being straight with you</p>
+        <h2>The software is free. You are paying for the work.</h2>
+      </div>
+      <div>
+        <p>
+          Coolify, Uptime Kuma, Rclone and Restic cost nothing, and we charge
+          nothing for them. There is no licence fee on any invoice — the invoice
+          says setup, migration, backup configuration, managed care. That is the
+          work, and it is the only thing you are buying.
+        </p>
+        <p>
+          If you could install and maintain this yourself, you should. This
+          service exists for teams whose time is better spent on their product
+          than on their plumbing.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <section id="billcheck">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Free bill check — no signup</p>
+        <h2>What does your current setup actually cost per year?</h2>
+        <p>
+          Enter your own numbers. The comparison uses nothing else — no averages,
+          no assumptions about your traffic, no inflated savings. It runs in your
+          browser and nothing is sent anywhere.
+        </p>
+      </div>
+
+      <div class="checker">
+        <div class="panel">
+          <div class="field">
+            <label for="paasBill">Your current PaaS bill</label>
+            <div class="input-wrap">
+              <span class="cur" aria-hidden="true">$</span>
+              <input type="number" id="paasBill" name="paasBill" min="0" step="1" inputmode="decimal" placeholder="e.g. 120" aria-describedby="paasHint">
+            </div>
+            <p class="hint" id="paasHint">Total per month, all apps, seats and add-ons included.</p>
+          </div>
+
+          <div class="field">
+            <label for="vpsCost">Your own server (VPS) cost</label>
+            <div class="input-wrap">
+              <span class="cur" aria-hidden="true">$</span>
+              <input type="number" id="vpsCost" name="vpsCost" min="0" step="1" inputmode="decimal" placeholder="e.g. 12" aria-describedby="vpsHint">
+            </div>
+            <p class="hint" id="vpsHint">What a server that fits your app would cost you per month.</p>
+          </div>
+
+          <label class="switch">
+            <input type="checkbox" id="withCare" name="withCare" checked>
+            <span>Include Managed Care at $29/month — updates, backup checks and monitoring watch, cancel anytime.</span>
+          </label>
+        </div>
+
+        <div class="result" id="result" aria-live="polite">
+          <div class="rhead">
+            <h3>Your comparison</h3>
+            <span class="dot" aria-hidden="true"></span>
+          </div>
+
+          <div class="empty" id="emptyState">
+            <span class="glyph" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <path d="M4 19V5m0 14h16"/><path d="M8 15l4-4 3 3 5-6"/>
+              </svg>
+            </span>
+            <p>Add your two monthly figures and the year-one comparison appears here.</p>
+          </div>
+
+          <div id="resultBody" hidden>
+            <dl class="rows rows--flush">
+              <div class="row"><dt>PaaS today, per year</dt><dd id="outPaasYear">—</dd></div>
+              <div class="row"><dt>Your server, per year</dt><dd id="outVpsYear">—</dd></div>
+              <div class="row" id="rowCare"><dt>Managed care, per year</dt><dd id="outCareYear">—</dd></div>
+              <div class="row"><dt>One-time setup (bundle)</dt><dd id="outSetup">$229</dd></div>
+              <div class="row row--total"><dt>Year one on your own server</dt><dd id="outYearOne">—</dd></div>
+            </dl>
+            <div class="verdict" id="verdict"></div>
+            <a class="btn btn--primary cta" id="mailCta" href="mailto:hello@lumetta.me">Send these numbers for a written quote</a>
+            <p class="fine">
+              Estimate only, from the figures you entered. Prices are launch
+              pricing for the first clients and may be reviewed later. Nothing
+              is stored or transmitted by this page.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="scope">
+    <div class="wrap scope-grid">
+      <div>
+        <p class="eyebrow">What we do not do</p>
+        <h2 class="scope-title">Saying no is part of the product.</h2>
+        <p class="scope-lede">
+          A services business that says yes to everything is a services business
+          that misses deadlines. These are out of scope in v1, and quoting them
+          separately is not a negotiating position — it is the honest answer.
+        </p>
+      </div>
+      <ul class="scope-list">
+        <li>Buying, paying for or holding your servers, domains or storage.</li>
+        <li>White-labelling or reselling the open-source tools as our own platform.</li>
+        <li>Custom app development, code changes or debugging beyond deploy configuration.</li>
+        <li>24/7 emergency on-call or guaranteed response-time SLAs.</li>
+        <li>Regulated workloads needing formal compliance certification.</li>
+        <li>Email deliverability, SEO, marketing or content work.</li>
+        <li>Managing servers we did not set up, until a paid audit brings them to a known state.</li>
+        <li>Adding any new tool to the stack before the first three clients are delivered.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Questions worth asking</p>
+        <h2>The ones clients actually ask first.</h2>
+      </div>
+
+      <div class="faq">
+        <details>
+          <summary>Is this really cheaper than my PaaS?<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">
+            It depends on your numbers, which is why the bill check above exists.
+            For a small team running a couple of apps and a database, the yearly
+            PaaS bill is often larger than a one-time setup plus a cheap VPS they
+            control. If your numbers say otherwise, we will tell you — a lost
+            sale is cheaper than an angry client.
+          </div>
+        </details>
+        <details>
+          <summary>What happens if you disappear?<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">
+            You keep everything. The handover pack documents how to deploy, roll
+            back, restart and restore from backups, and every password lives in
+            your own vault, not ours. Any other freelancer can pick it up from
+            that document alone. Lock-in by obscurity is not a business tactic
+            here.
+          </div>
+        </details>
+        <details>
+          <summary>Do you get root access to my server?<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">
+            During setup, yes — we need it to install and harden. It arrives as
+            an SSH key generated for your engagement, or a named account you can
+            revoke, never a password pasted into chat. At handover, our access is
+            reduced or revoked and you confirm you hold every secret, including
+            the backup repository password.
+          </div>
+        </details>
+        <details>
+          <summary>Who owns the software and the data?<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">
+            The upstream projects own their code — Coolify (Apache-2.0), Uptime
+            Kuma (MIT), Rclone (MIT) and Restic (BSD-2-Clause). You own your
+            server, your domain, your storage and every byte of your data. We
+            never delete your source data during a migration; deletion is your
+            action, after you accept the verification report.
+          </div>
+        </details>
+        <details>
+          <summary>What if a backup has never been restored?<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">
+            Then it is not a backup. Every Backup Pack ends with a real restore
+            performed in front of you, and Managed Care includes a restore
+            spot-check every quarter. If a restore drill fails, the package is
+            not delivered.
+          </div>
+        </details>
+        <details>
+          <summary>Can I cancel the monthly care plan?<span class="plus" aria-hidden="true"></span></summary>
+          <div class="answer">
+            Yes, any time, month to month. You keep the setup, the runbook and
+            the access. The plan covers updates, backup health checks, monitoring
+            watch and up to 2 hours a month of small fixes; anything larger is
+            quoted before it starts.
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <div class="final">
+    <div class="wrap">
+      <div>
+        <h2>Send your bill. Get a straight answer.</h2>
+        <p>
+          The free bill check is the only free step. If self-hosting fits, you
+          get a fixed package and a written scope. If it does not, you get that
+          in writing too.
+        </p>
+      </div>
+      <div class="actions">
+        <a class="btn btn--primary" href="#billcheck">Run the bill check</a>
+        <a class="btn btn--ghost" href="mailto:hello@lumetta.me?subject=CloudBachao%20enquiry">Email us</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="#top">
+          <span class="mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6.5 16.5a3.5 3.5 0 0 1 .5-6.97A4.7 4.7 0 0 1 16.4 10a3.2 3.2 0 0 1 .6 6.4"/>
+              <path d="M12 13.6v5.2m0 0-2-2m2 2 2-2"/>
+            </svg>
+          </span>
+          CloudBachao
+        </a>
+        <p>
+          Self-hosted setup and managed care on infrastructure you own. We sell
+          the work, never the software.
+        </p>
+      </div>
+      <div class="foot-col">
+        <h4>Packages</h4>
+        <ul>
+          <li><a href="#packages">PaaS setup — $149</a></li>
+          <li><a href="#packages">Monitoring — $49 add-on</a></li>
+          <li><a href="#packages">Migration — $79</a></li>
+          <li><a href="#packages">Backups — $79</a></li>
+          <li><a href="#packages">Bundle — $229</a></li>
+          <li><a href="#packages">Care — $29/month</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Upstream software</h4>
+        <ul>
+          <li><a href="https://github.com/coollabsio/coolify" rel="noopener noreferrer">Coolify · Apache-2.0</a></li>
+          <li><a href="https://github.com/louislam/uptime-kuma" rel="noopener noreferrer">Uptime Kuma · MIT</a></li>
+          <li><a href="https://github.com/rclone/rclone" rel="noopener noreferrer">Rclone · MIT</a></li>
+          <li><a href="https://github.com/restic/restic" rel="noopener noreferrer">Restic · BSD-2-Clause</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <p>
+        CloudBachao installs and configures upstream open-source projects under
+        their own licences. We are not affiliated with, endorsed by, or acting as
+        the vendor of Coolify, Uptime Kuma, Rclone or Restic.
+      </p>
+      <p>© 2026 CloudBachao</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var BILL = 229;
+  var CARE_MONTH = 29;
+
+  var billInput = document.getElementById("paasBill");
+  var vpsInput = document.getElementById("vpsCost");
+  var careInput = document.getElementById("withCare");
+  var result = document.getElementById("result");
+  var emptyState = document.getElementById("emptyState");
+  var resultBody = document.getElementById("resultBody");
+  var verdict = document.getElementById("verdict");
+  var mailCta = document.getElementById("mailCta");
+
+  var out = {
+    paasYear: document.getElementById("outPaasYear"),
+    vpsYear: document.getElementById("outVpsYear"),
+    careYear: document.getElementById("outCareYear"),
+    setup: document.getElementById("outSetup"),
+    yearOne: document.getElementById("outYearOne"),
+    careRow: document.getElementById("rowCare")
+  };
+
+  function money(n) {
+    var rounded = Math.round(n * 100) / 100;
+    var text = rounded % 1 === 0 ? String(rounded) : rounded.toFixed(2);
+    return "$" + text.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+
+  function readNum(input) {
+    var raw = input.value.trim();
+    if (raw === "") return null;
+    var n = Number(raw);
+    if (!isFinite(n) || n < 0) return null;
+    return n;
+  }
+
+  function render() {
+    var paas = readNum(billInput);
+    var vps = readNum(vpsInput);
+
+    if (paas === null || vps === null) {
+      emptyState.hidden = false;
+      resultBody.hidden = true;
+      result.classList.remove("is-live");
+      return;
+    }
+
+    var withCare = careInput.checked;
+    var careYear = withCare ? CARE_MONTH * 12 : 0;
+    var paasYear = paas * 12;
+    var vpsYear = vps * 12;
+    var yearOne = vpsYear + BILL + careYear;
+    var savedYearOne = paasYear - yearOne;
+    var monthlyDelta = paas - vps;
+    var monthlyDeltaWithCare = monthlyDelta - (withCare ? CARE_MONTH : 0);
+
+    emptyState.hidden = true;
+    resultBody.hidden = false;
+    result.classList.add("is-live");
+
+    out.paasYear.textContent = money(paasYear);
+    out.vpsYear.textContent = money(vpsYear);
+    out.careYear.textContent = withCare ? money(careYear) : "not included";
+    out.careRow.hidden = !withCare;
+    out.setup.textContent = money(BILL);
+    out.yearOne.textContent = money(yearOne);
+
+    verdict.className = "verdict";
+
+    if (monthlyDelta <= 0) {
+      verdict.className = "verdict verdict--warn";
+      verdict.innerHTML =
+        "<strong>Self-hosting may not pay off at these numbers.</strong>" +
+        "Your server costs about the same as the platform you are on today, " +
+        "so the setup fee buys ownership and control rather than savings. " +
+        "We would rather say that now than sell you a migration you do not need.";
+    } else if (withCare && monthlyDeltaWithCare <= 0) {
+      verdict.innerHTML =
+        "<strong>The setup pays for itself, care is roughly break-even.</strong>" +
+        "On " + money(monthlyDelta) + " saved per month, the " + money(BILL) +
+        " bundle is paid back in about " +
+        Math.ceil(BILL / monthlyDelta) + " months. Managed care at " +
+        money(CARE_MONTH) + "/month then uses most of that margin — worth it only " +
+        "if you want the updates and backup checks handled.";
+    } else {
+      var payback = Math.ceil(BILL / monthlyDelta);
+      verdict.innerHTML =
+        "<strong>Paid back in about " + payback + " month" +
+        (payback === 1 ? "" : "s") + ".</strong>" +
+        "You save roughly " + money(monthlyDelta) + " per month before care" +
+        (withCare ? " and " + money(monthlyDeltaWithCare) + " with care" : "") +
+        ". Year one on your own server comes to " + money(yearOne) +
+        " against " + money(paasYear) + " on the platform today" +
+        (savedYearOne > 0 ? " — " + money(savedYearOne) + " kept in year one" : "") + ".";
+    }
+
+    var subject = "CloudBachao bill check";
+    var body =
+      "Current PaaS bill: $" + paas + "/month" +
+      "%0D%0AMy own server cost: $" + vps + "/month" +
+      "%0D%0AManaged care: " + (withCare ? "yes" : "no") +
+      "%0D%0A%0D%0DPlease send a written quote.";
+    mailCta.href =
+      "mailto:hello@lumetta.me?subject=" + encodeURIComponent(subject) +
+      "&body=" + body;
+  }
+
+  [billInput, vpsInput].forEach(function (el) {
+    el.addEventListener("input", render);
+    el.addEventListener("change", render);
+  });
+  careInput.addEventListener("change", render);
+
+  render();
+})();
+</script>
+</body>
+</html>
